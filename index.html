@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미세 입자 충돌 실험실</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1118;--panel:#151d27;--panel2:#1b2632;--line:#2b3949;--text:#e8eef5;--muted:#91a0b0;--amber:#f2ad4e;--cyan:#59d6e8;--green:#61d997;--red:#ff6878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI","Malgun Gothic",sans-serif}
+.app{max-width:1540px;margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:#322719;border:1px solid #6e5129;color:var(--amber);display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{font-size:20px;margin:0}.subtitle{font-size:12px;color:var(--muted);margin-top:3px}.tag{border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--muted);font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:13px;align-items:start}.main{min-width:0}
+.toolbar,.card,.stage{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px;margin-bottom:9px}
+.btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;cursor:pointer}
+button:hover{border-color:#64798c;background:#253443}button.primary{background:var(--amber);border-color:var(--amber);color:#21180c;font-weight:800}button.active{background:#392e1d;border-color:#94703a;color:#ffd18a}
+select{width:100%}.toolbar select{width:auto}
+.stage{overflow:hidden}.stage-head,.stage-foot{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;color:var(--muted);font-size:11px}
+.stage-head{border-bottom:1px solid var(--line)}.stage-foot{border-top:1px solid var(--line)}
+#scene{display:block;width:100%;height:min(64vh,610px);min-height:390px;background:#101720;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:9px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.stat span{display:block;font-size:10px;color:var(--muted)}.stat b{display:block;font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums}
+.side{display:flex;flex-direction:column;gap:9px}.card{padding:12px}.title{display:flex;justify-content:space-between;align-items:center;font-weight:750;font-size:13px;margin-bottom:9px}
+.badge{font-size:10px;padding:3px 8px;border-radius:99px;background:#293542;color:#bdc9d5}.badge.ok{background:#183a2b;color:#75e3a4}.badge.warn{background:#49351d;color:#ffd079}.badge.bad{background:#43232a;color:#ff939b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{margin:8px 0 10px}.head{display:flex;justify-content:space-between;gap:7px;margin-bottom:5px;font-size:11px}.head label{color:#c4cfda}.head output{color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:16px;margin:0;accent-color:var(--amber);cursor:pointer}.select-label{display:block;font-size:11px;color:#c4cfda;margin:8px 0 5px}
+.check{font-size:11px;color:#c4cfda;display:flex;align-items:center;gap:6px}.check input{accent-color:var(--amber)}
+.result{border:1px solid var(--line);background:#101720;border-radius:9px;padding:10px}.result-top{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.result-grid span{display:block;color:var(--muted);font-size:10px}.result-grid b{font-size:12px}
+.note{font-size:10px;color:#8998a9;line-height:1.5;margin-top:8px}.legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.tiny{font-size:10px;color:var(--muted)}
+.help-open{width:34px;height:34px;padding:0;border-radius:50%;font-size:19px;font-weight:900;color:#ffd28a;border-color:#94703a;background:#302619}
+dialog{width:min(760px,calc(100vw - 28px));max-height:86vh;overflow:auto;border:1px solid #45566a;border-radius:14px;background:#151e29;color:var(--text);padding:0;box-shadow:0 24px 90px #000b}
+dialog::backdrop{background:#05090dcc;backdrop-filter:blur(3px)}.help-head{position:sticky;top:0;background:#151e29;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.help-body{padding:16px 20px}.help-body h3{font-size:13px;color:#ffd18a;margin:14px 0 5px}.help-body p,.help-body li{font-size:12px;color:#c1ccd7}.help-body ul{padding-left:19px;margin:5px 0}
+.energy-wrap{margin-top:10px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#0f161e}.energy-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-bottom:6px}
+#energyGraph{display:block;width:100%;height:118px}.energy-legend i{display:inline-block;width:9px;height:3px;vertical-align:middle;margin-right:4px}
+.draw-note{color:#ffd18a!important}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.result-card{grid-column:1/-1}}
+@media(max-width:620px){.app{padding:10px}.tag{display:none}#scene{height:50vh;min-height:320px}.stats{grid-template-columns:repeat(2,1fr)}.side{display:flex}.stage-foot{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand"><button id="helpOpen" class="help-open" aria-label="사용 가이드와 용어 도움말">?</button><div class="logo">μ</div><div><h1>미세 입자 충돌 실험실</h1><div class="subtitle">강철 발사체 A · 얇은 강철 판 B · 소성 변형과 파단</div></div></div><span class="tag">단일 파일 · 외부 라이브러리 없음</span></header>
+  <div class="layout">
+    <main class="main">
+      <div class="toolbar">
+        <div class="btns"><button id="play" class="primary">▶ 재생</button><button id="pause">Ⅱ 일시정지</button><button id="step">▸ 한 프레임</button><button id="reset">↺ 초기화</button><button id="pan" class="active">✥ 화면 이동</button><button id="drawA">✎ A 그리기</button></div>
+        <div class="btns">
+          <select id="slow" aria-label="슬로우 모션"><option value=".05">0.05×</option><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+          <select id="view" aria-label="시점"><option value="section">단면 시점</option><option value="layers">두께 층 분리 보기</option></select>
+        </div>
+      </div>
+      <section class="stage">
+        <div class="stage-head"><span id="status">초기화 완료 · 재생을 누르세요</span><span id="particleSummary">—</span></div>
+        <canvas id="scene"></canvas>
+        <div class="stage-foot"><span id="canvasHint">화면 이동 모드에서 드래그 · 휠로 확대/축소 · 충돌 후에도 계속 관찰</span><span>층 분리 보기는 시각화 전용이며 계산 형상은 바뀌지 않습니다.</span></div>
+      </section>
+      <div class="stats">
+        <div class="stat"><span>A 잔여 속도</span><b id="statSpeed">—</b></div>
+        <div class="stat"><span>A 잔여 에너지</span><b id="statEnergy">—</b></div>
+        <div class="stat"><span>B 후방 이동량</span><b id="statDisplacement">—</b></div>
+        <div class="stat"><span>전달·흡수 추정</span><b id="statAbsorbed">—</b></div>
+        <div class="stat"><span>시뮬레이션 시간</span><b id="statTime">0.000 s</b></div>
+      </div>
+    </main>
+    <aside class="side">
+      <section class="card">
+        <div class="title">발사체 A <span class="badge">강철 · 입자 집합</span></div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="speed">초기 속도</label><output id="speedOut"></output></div><input id="speed" type="range" min="100" max="2000" step="10" value="900"></div>
+          <div class="field"><div class="head"><label for="diam">직경</label><output id="diamOut"></output></div><input id="diam" type="range" min="32" max="110" step="2" value="88"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="countA">입자 수 목표</label><output id="countAOut"></output></div><input id="countA" type="range" min="120" max="1500" step="20" value="900"></div>
+          <div class="field"><div class="head"><label for="radiusA">입자 반경</label><output id="radiusAOut"></output></div><input id="radiusA" type="range" min=".6" max="4" step=".2" value="1"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="massA">총 질량</label><output id="massAOut"></output></div><input id="massA" type="range" min=".5" max="30" step=".5" value="8"></div>
+          <div class="field"><div class="head"><label for="densityA">밀도</label><output id="densityAOut"></output></div><input id="densityA" type="range" min="4" max="10" step=".05" value="7.85"></div>
+        </div>
+        <div class="field"><div class="head"><label for="yieldA">항복 변형률</label><output id="yieldAOut"></output></div><input id="yieldA" type="range" min=".03" max=".45" step=".01" value=".08"></div>
+        <label class="select-label" for="shapeA">형상</label><select id="shapeA"><option value="point">첨두형</option><option value="round">원형</option><option value="block">블록형</option><option value="custom">내가 그린 형상</option></select>
+        <div class="note">그리기 버튼을 누른 뒤 캔버스에서 윤곽을 드래그하세요. 질량은 입자 관성에 분배합니다. A/B 모두 강철 물성 프리셋이며, 세부 거동은 2D 근사입니다.</div>
+      </section>
+      <section class="card">
+        <div class="title">얇은 표적판 B <span class="badge" id="layerBadge">강철 · — 층</span></div>
+        <div class="field"><div class="head"><label for="angleB">판 각도 (수직 기준)</label><output id="angleBOut"></output></div><input id="angleB" type="range" min="0" max="85" step="1" value="0"></div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="layers">두께 층수</label><output id="layersOut"></output></div><input id="layers" type="range" min="2" max="6" step="1" value="3"></div>
+          <div class="field"><div class="head"><label for="rowsB">세로 입자 수</label><output id="rowsBOut"></output></div><input id="rowsB" type="range" min="32" max="120" step="2" value="76"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="radiusB">입자 반경</label><output id="radiusBOut"></output></div><input id="radiusB" type="range" min="1" max="4" step=".2" value="1.7"></div>
+          <div class="field"><div class="head"><label for="densityB">밀도 (강철)</label><output id="densityBOut"></output></div><input id="densityB" type="range" min="4" max="10" step=".05" value="7.85"></div>
+        </div>
+        <div class="field"><div class="head"><label for="yieldB">항복 변형률</label><output id="yieldBOut"></output></div><input id="yieldB" type="range" min=".03" max=".45" step=".01" value=".06"></div>
+        <div class="note">판 각도와 층수를 조절할 수 있습니다. 판 후방의 탄성 지지와 점성 감쇠는 다음 항목에서 조절합니다.</div>
+      </section>
+      <section class="card">
+        <div class="title">판 후방 지지 / 에너지 흡수</div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="supportK">지지 강성</label><output id="supportKOut"></output></div><input id="supportK" type="range" min="0" max="180" step="2" value="0"></div>
+          <div class="field"><div class="head"><label for="supportDamp">후방 감쇠</label><output id="supportDampOut"></output></div><input id="supportDamp" type="range" min="0" max="8" step=".1" value="2"></div>
+        </div>
+        <div class="energy-wrap"><div class="energy-legend"><span><i style="background:#67baff"></i>A 잔여</span><span><i style="background:#58d6c2"></i>B 운동</span><span><i style="background:#ffad50"></i>전달·흡수</span></div><canvas id="energyGraph"></canvas></div>
+        <div class="note">기본 지지 강성은 0으로 두어 판의 원위치 복귀를 막고, 후방 감쇠로 진동 에너지를 소산합니다. 지지 강성을 높이면 살아 있는 가장자리만 일부 되돌아갈 수 있으며, 떨어져 나온 파편에는 복원력을 적용하지 않습니다.</div>
+      </section>
+      <section class="card">
+        <div class="title">입자 결합 / 충돌</div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="stiffA">A 강성</label><output id="stiffAOut"></output></div><input id="stiffA" type="range" min="120" max="1800" step="20" value="650"></div>
+          <div class="field"><div class="head"><label for="stiffB">B 강성</label><output id="stiffBOut"></output></div><input id="stiffB" type="range" min="120" max="1800" step="20" value="620"></div>
+        </div>
+        <div class="field"><div class="head"><label for="breakStrain">결합 파괴 임계 변형률</label><output id="breakStrainOut"></output></div><input id="breakStrain" type="range" min=".18" max="1.1" step=".01" value=".48"></div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="friction">마찰</label><output id="frictionOut"></output></div><input id="friction" type="range" min="0" max="1" step=".01" value=".32"></div>
+          <div class="field"><div class="head"><label for="damping">재료 내부 감쇠</label><output id="dampingOut"></output></div><input id="damping" type="range" min="0" max="8" step=".1" value="3"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><div class="head"><label for="bounce">반발 계수</label><output id="bounceOut"></output></div><input id="bounce" type="range" min="0" max="1" step=".01" value=".05"></div>
+          <div class="field"><label class="check"><input id="gravity" type="checkbox"> 중력 사용</label><div class="tiny">낙하 가속도를 적용합니다.</div></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="title">관찰 도구 <span class="badge">색상 표시</span></div>
+        <label class="select-label" for="colorMode">입자 색상 모드</label>
+        <select id="colorMode"><option value="material">재질 A / B</option><option value="speed">속도 크기</option><option value="stress">응력 / 충격량</option><option value="plastic">영구 변형</option><option value="fracture">파편 / 결합 상태</option></select>
+        <div class="field"><div class="head"><label for="zoom">카메라 확대</label><output id="zoomOut">1.00×</output></div><input id="zoom" type="range" min=".55" max="2.8" step=".05" value="1"></div>
+        <div class="result">
+          <div class="result-top"><span id="resultText">충돌 대기 중</span><span id="resultBadge" class="badge">대기</span></div>
+          <div class="result-grid">
+            <div><span>A 입자 수</span><b id="numA">—</b></div><div><span>B 입자 수</span><b id="numB">—</b></div>
+            <div><span>끊어진 A 결합</span><b id="breakA">0</b></div><div><span>끊어진 B 결합</span><b id="breakB">0</b></div>
+          </div>
+        </div>
+        <div class="note">단면 시점은 실제 계산 단면입니다. 층 분리 보기는 층을 시각적으로 벌려 표시하며 계산 형상은 바뀌지 않습니다. 강성·항복·파괴·마찰·감쇠 값은 실행 중에도 반영되고, 입자 형상·크기·밀도·층수 변경은 새 초기 상태로 다시 만듭니다.</div>
+      </section>
+      <section class="card">
+        <div class="title">색상 범례</div>
+        <div class="legend"><span><i style="background:#65baff"></i>A</span><span><i style="background:#58d6c2"></i>B</span><span><i style="background:#ffa84f"></i>높은 응력</span><span><i style="background:#ff5f70"></i>파편</span></div>
+      </section>
+    </aside>
+  </div>
+</div>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="help-head"><strong id="helpTitle">사용 가이드 · 용어 도움말</strong><button id="helpClose">닫기</button></div>
+  <div class="help-body">
+    <h3>빠른 사용 순서</h3>
+    <ol>
+      <li>B 층수와 각도, A 속도·질량·크기를 설정합니다. A 형상을 직접 만들려면 <b>A 그리기</b>를 누르고 캔버스에서 윤곽을 한 바퀴 드래그하세요.</li>
+      <li><b>재생</b>을 누릅니다. 통과·반발·저지 판정 후에도 자동 정지하지 않으므로 후방 이동, 파편, 잔여 속도와 그래프를 계속 관찰할 수 있습니다.</li>
+      <li>슬로모션·일시정지·한 프레임 전진으로 자세히 보고, 화면 이동 버튼과 휠/확대 슬라이더로 관심 부위를 맞춥니다.</li>
+      <li>강성·항복·파괴·후방 지지·감쇠 값은 실행 중 적용됩니다. 형상/크기/밀도/층수/각도 변경은 초기 상태를 다시 만듭니다.</li>
+    </ol>
+    <h3>용어 사전</h3>
+    <ul>
+      <li><b>입자</b>: A와 B를 이루는 작은 계산 요소. 각 입자는 위치·속도·질량을 가집니다.</li>
+      <li><b>결합 / 스프링 강성</b>: 이웃 입자를 잇는 가상의 연결과 변형에 저항하는 정도입니다. 강성이 높을수록 덜 늘어납니다.</li>
+      <li><b>변형률</b>: 결합 길이가 원래 길이에서 얼마나 변했는지를 나타내는 비율입니다.</li>
+      <li><b>항복 / 소성 변형</b>: 항복값을 넘으면 결합의 기준 길이가 바뀌어 충돌 후에도 찌그러짐이 남습니다.</li>
+      <li><b>파단 임계값</b>: 결합 변형이 이 값을 넘으면 연결이 영구히 끊깁니다. 파괴된 결합은 복구되지 않으며 끊어진 입자에 초기 격자로 되돌리는 힘도 적용하지 않습니다.</li>
+      <li><b>감쇠</b>: 움직임을 줄여 운동에너지를 열·진동 손실처럼 처리하는 효과입니다.</li>
+      <li><b>후방 지지</b>: 판의 뒤쪽 가장자리와 연결된 부분에만 적용되는 탄성 받침입니다. 떨어져 나간 파편에는 작동하지 않습니다. 0이면 지지 없이 더 자유롭게 밀립니다.</li>
+      <li><b>후방 감쇠</b>: B가 움직이는 속도에 비례해 뒤쪽 받침이 에너지를 흡수하는 효과입니다.</li>
+      <li><b>A 자유 비행</b>: A에는 공기 감쇠를 적용하지 않습니다. B와의 실제 접촉으로 감속되지만, 판을 통과한 뒤에는 시간만으로 정지하지 않고 잔여 속도를 유지합니다.</li>
+      <li><b>전달·흡수 추정</b>: 초기 A 운동에너지에서 현재 A/B 병진 운동에너지를 뺀 값입니다. 스프링 변형 에너지까지 분리 측정하는 정밀 열역학 값은 아닙니다.</li>
+      <li><b>공간 해시</b>: 가까운 입자끼리만 충돌 후보로 검사해 입자 수가 많을 때 계산량을 줄이는 격자형 검색 방법입니다.</li>
+      <li><b>단면 / 층 분리 보기</b>: 단면은 실제 2D 계산 화면, 층 분리는 B 각 층을 보기 쉽게 화면상으로 벌려 보여주는 모드입니다.</li>
+    </ul>
+    <p class="note">시뮬레이터는 교육·시각화용 2D 근사 모델입니다. 실제 강철의 파괴값이나 구조 안전성을 예측하는 해석 도구는 아닙니다.</p>
+  </div>
+</dialog>
+<script>
+(() => {
+  "use strict";
+  // ---- 조정 가능한 수치 모델 상수 ------------------------------------------
+  const CFG = {
+    pxPerMps: .34,          // m/s -> 화면 단면의 px/s (표시용 시간/길이 환산)
+    dt: 1/240,              // 고정 시간 간격; 높은 강성에서는 더 낮춰 안정화
+    maxSteps: 14,           // 프레임당 최대 물리 스텝
+    springDamping: 16,      // 결합 내부 진동을 줄이는 상대속도 감쇠
+    plasticCreep: .10,      // 항복 후 결합 자연 길이 변화 비율/스텝
+    massScale: .045,        // 밀도 * 반경² 에서 입자 질량으로 변환
+    kgToModelMass: 10.8,    // 사용자가 지정한 A 질량을 입자 관성값으로 변환
+    maxVelocity: 1800,      // 수치 폭주 방지(px/s)
+    maxParticles: 3000,     // 총 입자 수 상한
+    maxDebris: 500
+  };
+  const canvas=document.getElementById("scene"),ctx=canvas.getContext("2d");
+  const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const state={w:0,h:0,dpr:1,A:[],B:[],all:[],massA:0,bonds:[],debris:[],waves:[],trail:[],projectile:null,
+    running:false,paused:false,acc:0,last:0,time:0,impact:false,finished:false,outcome:null,
+    brokeA:0,brokeB:0,impactCount:0,impactClock:0,topologyDirty:true,camera:{x:0,y:0,zoom:1},panning:true,drag:null,
+    targetX:0,targetMinX:0,targetMaxX:0,plateSpacing:0,actualLayers:0,plateAngle:0,
+    customShape:null,drawingA:false,drawStroke:[],energyInitial:0,energyHistory:[],energySampleAt:0};
+  let nextParticleId=1;
+  const fmt=(n,d=0)=>Number.isFinite(n)?Number(n).toLocaleString("ko-KR",{maximumFractionDigits:d,minimumFractionDigits:d}):"—";
+  function inputs(){
+    return {speed:+$("speed").value,massA:+$("massA").value,diam:+$("diam").value,countA:+$("countA").value,rA:+$("radiusA").value,
+      rhoA:+$("densityA").value,yieldA:+$("yieldA").value,shape:$("shapeA").value,
+      layers:+$("layers").value,angleB:+$("angleB").value,rowsB:+$("rowsB").value,rB:+$("radiusB").value,rhoB:+$("densityB").value,yieldB:+$("yieldB").value,
+      kA:+$("stiffA").value,kB:+$("stiffB").value,breakStrain:+$("breakStrain").value,
+      supportK:+$("supportK").value,supportDamp:+$("supportDamp").value,
+      friction:+$("friction").value,damping:+$("damping").value,bounce:+$("bounce").value,gravity:$("gravity").checked};
+  }
+  function labels(){
+    const v={speedOut:`${$("speed").value} m/s`,massAOut:`${(+ $("massA").value).toFixed(1)} kg`,
+      diamOut:`${$("diam").value} px`,countAOut:$("countA").value,
+      radiusAOut:`${(+ $("radiusA").value).toFixed(1)} px`,densityAOut:`${(+$("densityA").value).toFixed(2)} g/cm³`,
+      yieldAOut:`${(+$("yieldA").value*100).toFixed(0)}%`,layersOut:$("layers").value,
+      angleBOut:`${$("angleB").value}°`,
+      rowsBOut:$("rowsB").value,radiusBOut:`${(+ $("radiusB").value).toFixed(1)} px`,
+      densityBOut:`${(+$("densityB").value).toFixed(2)} g/cm³`,yieldBOut:`${(+$("yieldB").value*100).toFixed(0)}%`,
+      stiffAOut:$("stiffA").value,stiffBOut:$("stiffB").value,
+      supportKOut:$("supportK").value,supportDampOut:(+$("supportDamp").value).toFixed(1),
+      breakStrainOut:`${(+$("breakStrain").value*100).toFixed(0)}%`,
+      frictionOut:(+$("friction").value).toFixed(2),dampingOut:(+$("damping").value).toFixed(1),
+      bounceOut:(+$("bounce").value).toFixed(2),zoomOut:`${(+ $("zoom").value).toFixed(2)}×`};
+    for(const [id,text] of Object.entries(v))$(id).textContent=text;
+  }
+  function resize(){
+    const r=canvas.getBoundingClientRect();state.dpr=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(r.width*state.dpr);canvas.height=Math.round(r.height*state.dpr);
+    ctx.setTransform(state.dpr,0,0,state.dpr,0,0);state.w=r.width;state.h=r.height;
+    resetSimulation();draw();
+  }
+  function shapeContains(x,y,shape){
+    const ax=Math.abs(x),ay=Math.abs(y);
+    if(shape==="round")return x*x+y*y<=1;
+    if(shape==="block")return ax<=1&&ay<=.66;
+    if(shape==="custom"&&state.customShape)return pointInPolygon(x,y,state.customShape);
+    // 첨두형의 앞부분은 오른쪽을 향함
+    if(x< -1||x>1)return false;
+    const taper=clamp((x-.25)/.75,0,1);
+    const half=.03+.65*(1-taper);
+    return ay<=half;
+  }
+  function pointInPolygon(x,y,polygon){
+    let inside=false;
+    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+      const a=polygon[i],b=polygon[j];
+      if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1]+1e-12)+a[0]))inside=!inside;
+    }
+    return inside;
+  }
+  function makeParticle(x,y,kind,r,rho,layer=-1){
+    const p={id:nextParticleId++,x,y,vx:0,vy:0,fx:0,fy:0,r,mass:Math.max(.012,rho*r*r*CFG.massScale),
+      physicalMass:rho*1000*Math.PI*(r/1000)**2*.001,
+      kind,layer,baseX:x,baseY:y,stress:0,plastic:0,damage:0,age:0,
+      degree:0,componentSize:1,supported:false,fragment:false,everBroken:false};
+    return p;
+  }
+  function connect(a,b,kind){
+    const dx=b.x-a.x,dy=b.y-a.y,rest=Math.hypot(dx,dy);
+    if(rest>0)state.bonds.push({a,b,rest,rest0:rest,kind,broken:false,strain:0});
+  }
+  function buildProjectile(){
+    const g=inputs(),R=g.diam/2,r=g.rA;
+    const area=g.shape==="round"?Math.PI*R*R:g.shape==="block"?2.64*R*R:2.23*R*R;
+    const spacing=Math.max(r*2.15,Math.sqrt(area/(g.countA*.866)));
+    const points=[];
+    for(let y=-R;y<=R;y+=spacing){
+      const row=Math.round((y+R)/spacing),offset=(row%2)*spacing*.5;
+      for(let x=-R;x<=R;x+=spacing){
+        const xx=x+offset;
+        if(shapeContains(xx/R,y/R,g.shape))points.push([xx,y]);
+      }
+    }
+    if(points.length>CFG.maxParticles*.7){
+      const stride=Math.ceil(points.length/(CFG.maxParticles*.7));
+      for(let i=points.length-1;i>=0;i--)if(i%stride!==0)points.splice(i,1);
+    }
+    const minX=state.targetMinX;
+    const startX=Math.max(R+12,minX-Math.max(140,state.w*.24)-R);
+    const cy=state.h*.52,angle=0;
+    state.A=points.map(([x,y])=>makeParticle(startX+x,cy+y,"A",r,g.rhoA));
+    const nominalKg=state.A.reduce((sum,p)=>sum+p.physicalMass,0)||1;
+    const massScale=g.massA/nominalKg;
+    for(const p of state.A){
+      p.physicalMass*=massScale;
+      p.mass=g.massA*CFG.kgToModelMass/state.A.length*(g.rhoA/7.85);
+    }
+    const cells=new Map(),key=(x,y)=>`${Math.round(x/spacing)},${Math.round(y/spacing)}`;
+    for(const p of state.A)cells.set(key(p.x-startX,p.y-cy),p);
+    const seen=new Set();
+    for(const p of state.A){
+      const gx=Math.round((p.x-startX)/spacing),gy=Math.round((p.y-cy)/spacing);
+      for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+        if(!ox&&!oy)continue;
+        const q=cells.get(`${gx+ox},${gy+oy}`);if(!q)continue;
+        const lo=Math.min(p.id,q.id),hi=Math.max(p.id,q.id),id=`${lo}:${hi}`;
+        if(seen.has(id))continue;seen.add(id);connect(p,q,"A");
+      }
+    }
+    const speed=g.speed*CFG.pxPerMps;
+    for(const p of state.A){p.vx=speed*Math.cos(angle);p.vy=-speed*Math.sin(angle);}
+    state.projectile={x:startX,y:cy,r:R,speed,initialSpeed:g.speed,shape:g.shape};
+    $("numA").textContent=fmt(state.A.length);$("breakA").textContent="0";
+  }
+  function buildTarget(){
+    const g=inputs(),layers=g.layers,rows=g.rowsB,rWanted=g.rB;
+    const height=Math.min(state.h*.67,470),spacingY=height/(rows-1);
+    const r=Math.min(rWanted,spacingY*.44);
+    const spacingX=Math.max(2.05*r,2.4);
+    const x0=state.w*.69,y0=state.h*.52,angle=g.angleB*Math.PI/180;
+    const cs=Math.cos(angle),sn=Math.sin(angle);
+    state.targetX=x0;state.plateSpacing=spacingX;state.actualLayers=layers;state.plateAngle=g.angleB;state.B=[];state.bonds=[];
+    const grid=Array.from({length:layers},()=>[]);
+    for(let l=0;l<layers;l++){
+      const localX=(l-(layers-1)/2)*spacingX;
+      for(let row=0;row<rows;row++){
+        const localY=-height/2+row*spacingY;
+        const x=x0+localX*cs-localY*sn,y=y0+localX*sn+localY*cs;
+        const p=makeParticle(x,y,"B",r,g.rhoB,l);state.B.push(p);grid[l].push(p);
+      }
+    }
+    state.targetMinX=Math.min(...state.B.map(p=>p.x));
+    state.targetMaxX=Math.max(...state.B.map(p=>p.x));
+    // 층 안의 세로 결합과 대각 결합
+    for(let l=0;l<layers;l++)for(let row=0;row<rows;row++){
+      const p=grid[l][row];
+      if(row+1<rows)connect(p,grid[l][row+1],"B");
+      if(row+2<rows)connect(p,grid[l][row+2],"B"); // 휨 저항을 위한 장거리 결합
+      if(l+1<layers){
+        connect(p,grid[l+1][row],"B"); // 층간 인장/전단 전달
+        if(row+1<rows)connect(p,grid[l+1][row+1],"B");
+        if(row>0)connect(p,grid[l+1][row-1],"B");
+      }
+    }
+    $("numB").textContent=fmt(state.B.length);
+    $("layerBadge").textContent=`강철 · ${layers}층`;
+    $("breakB").textContent="0";
+  }
+  function resetSimulation(){
+    if(!state.w)return;
+    nextParticleId=1;state.A=[];state.B=[];state.bonds=[];state.debris=[];state.waves=[];state.trail=[];
+    state.running=false;state.paused=false;state.acc=0;state.time=0;state.impact=false;state.finished=false;
+    state.brokeA=0;state.brokeB=0;state.impactCount=0;state.impactClock=0;state.outcome=null;
+    state.energyHistory=[];state.energySampleAt=0;
+    buildTarget();buildProjectile();state.all=state.A.concat(state.B);
+    state.topologyDirty=true;refreshComponents();
+    state.massA=state.A.reduce((sum,p)=>sum+p.physicalMass,0);
+    state.energyInitial=kineticEnergy(state.A);
+    $("resultText").textContent="충돌 대기 중";$("resultBadge").className="badge";$("resultBadge").textContent="대기";
+    $("status").textContent="초기화 완료 · 재생을 누르세요";
+    updateStats();
+  }
+  function getAll(){return state.all;}
+  function hashFor(particles,cell){
+    const map=new Map();
+    for(const p of particles){
+      const x=Math.floor(p.x/cell),y=Math.floor(p.y/cell),key=`${x},${y}`;
+      let bucket=map.get(key);if(!bucket)map.set(key,bucket=[]);bucket.push(p);
+    }return map;
+  }
+  function brokenBond(b){
+    if(b.broken)return;b.broken=true;
+    b.a.everBroken=true;b.b.everBroken=true;state.topologyDirty=true;
+    if(b.kind==="A")state.brokeA++;else state.brokeB++;
+    if(state.debris.length<CFG.maxDebris){
+      const x=(b.a.x+b.b.x)/2,y=(b.a.y+b.b.y)/2;
+      state.debris.push({x,y,vx:(b.a.vx+b.b.vx)*.5+(Math.random()-.5)*70,
+        vy:(b.a.vy+b.b.vy)*.5+(Math.random()-.5)*70,r:.7+Math.random()*1.7,life:.7+Math.random()*1.2,age:0});
+    }
+  }
+  function seedImpactFracture(hitA,hitB,x,y){
+    const g=inputs();
+    // 충돌 에너지와 파괴 임계값으로 충돌핵 크기를 정한다. 이 국부 손상은
+    // 스프링 힘에 의한 파단과 별도로 실제 영구 파단(b.broken)을 만든다.
+    const severity=(g.speed/900)*Math.sqrt(g.massA/8)*(.48/g.breakStrain);
+    const frac=clamp((severity-.3)*.62,0,.62);
+    if(frac<=.015)return;
+    const radiusA=Math.max(2,state.projectile.r*frac);
+    const radiusB=Math.max(3,radiusA*.74);
+    for(const bond of state.bonds){
+      if(bond.broken)continue;
+      const cx=(bond.a.x+bond.b.x)*.5,cy=(bond.a.y+bond.b.y)*.5;
+      const isA=bond.kind==="A",origin=isA?hitA:hitB,radius=isA?radiusA:radiusB;
+      const da=Math.hypot(bond.a.x-origin.x,bond.a.y-origin.y);
+      const db=Math.hypot(bond.b.x-origin.x,bond.b.y-origin.y);
+      const dm=Math.hypot(cx-origin.x,cy-origin.y);
+      if(Math.min(da,db,dm)<radius){
+        brokenBond(bond);
+        bond.a.stress=1;bond.b.stress=1;
+        bond.a.plastic=Math.max(bond.a.plastic,.75);bond.b.plastic=Math.max(bond.b.plastic,.75);
+      }
+    }
+    for(const p of state.B){
+      const d=Math.hypot(p.x-hitB.x,p.y-hitB.y);
+      if(d<radiusB*1.8){
+        const w=Math.exp(-d/(radiusB||1));
+        p.vx+=state.projectile.speed*.18*w;
+        p.vy+=((p.y-y)/(radiusB||1))*state.projectile.speed*.035*w;
+        p.stress=1;p.plastic=Math.max(p.plastic,.48*w);
+      }
+    }
+    for(const p of state.A){
+      const d=Math.hypot(p.x-hitA.x,p.y-hitA.y);
+      if(d<radiusA*1.7){
+        const w=Math.exp(-d/(radiusA||1));
+        p.vx*=1-.52*w;p.vy+=((p.y-y)/(radiusA||1))*state.projectile.speed*.025*w;
+        p.stress=1;p.plastic=Math.max(p.plastic,.38*w);
+      }
+    }
+  }
+  function refreshComponents(){
+    const all=state.all;if(!all.length){state.topologyDirty=false;return;}
+    const parent=new Int32Array(nextParticleId),size=new Int32Array(nextParticleId);
+    for(const p of all){parent[p.id]=p.id;p.degree=0;}
+    const find=x=>{let r=x;while(parent[r]!==r)r=parent[r];while(parent[x]!==x){const n=parent[x];parent[x]=r;x=n;}return r;};
+    for(const b of state.bonds){
+      if(b.broken)continue;
+      const ra=find(b.a.id),rb=find(b.b.id);
+      if(ra!==rb)parent[rb]=ra;
+      b.a.degree++;b.b.degree++;
+    }
+    for(const p of all)size[find(p.id)]++;
+    const largest={A:0,B:0},anchors=new Set();
+    for(const p of all){
+      const root=find(p.id),n=size[root];largest[p.kind]=Math.max(largest[p.kind],n);
+      if(p.kind==="B"&&p.layer===state.actualLayers-1&&p.degree>0)anchors.add(root);
+    }
+    for(const p of all){
+      const root=find(p.id);p.componentSize=size[root];
+      p.supported=p.kind==="B"&&anchors.has(root);
+      p.fragment=p.componentSize<Math.max(2,largest[p.kind]*.18);
+    }
+    state.topologyDirty=false;
+  }
+  function springForces(dt){
+    const g=inputs(),all=getAll();
+    for(const p of all){p.fx=0;p.fy=g.gravity?p.mass*340:0;}
+    for(const b of state.bonds){
+      if(b.broken)continue;
+      const a=b.a,c=b.b,dx=c.x-a.x,dy=c.y-a.y,dist=Math.hypot(dx,dy)||.0001;
+      const nx=dx/dist,ny=dy/dist,ext=dist-b.rest,strain=ext/(b.rest0||b.rest);
+      const yieldValue=b.kind==="A"?g.yieldA:g.yieldB;
+      const breakAt=g.breakStrain*(b.kind==="B"?.94:1);
+      b.strain=Math.abs(strain);
+      if(Math.abs(strain)>breakAt){brokenBond(b);continue;}
+      // 소성 변형: 항복을 넘은 변위만큼 영구적으로 결합의 자연 길이를 이동
+      if(Math.abs(strain)>yieldValue){
+        const creep=ext*CFG.plasticCreep;
+        b.rest=clamp(b.rest+creep,b.rest0*.52,b.rest0*1.8);
+        const amount=Math.min(1,(Math.abs(strain)-yieldValue)*2.4);
+        a.plastic=Math.max(a.plastic,amount);c.plastic=Math.max(c.plastic,amount);
+        a.damage=Math.min(1,a.damage+amount*.002);c.damage=Math.min(1,c.damage+amount*.002);
+      }
+      const rel=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;
+      let f=(b.kind==="A"?g.kA:g.kB)*ext+CFG.springDamping*rel;
+      const maxForce=(b.kind==="A"?g.kA:g.kB)*b.rest0*breakAt;
+      f=clamp(f,-maxForce,maxForce);
+      a.fx+=f*nx;a.fy+=f*ny;c.fx-=f*nx;c.fy-=f*ny;
+      const stress=Math.min(1,Math.abs(f)/(maxForce||1));
+      a.stress=Math.max(a.stress,stress);c.stress=Math.max(c.stress,stress);
+    }
+    if(state.topologyDirty)refreshComponents();
+    // 후방 받침은 뒤쪽 가장자리의 살아 있는 연결부에만 작동한다.
+    // 파단되어 연결망에서 분리된 입자/파편에는 위치 복원력을 절대 적용하지 않는다.
+    for(const p of state.B){
+      if(p.supported&&p.layer===state.actualLayers-1&&p.degree>0){
+        p.fx-=g.supportK*(p.x-p.baseX)+g.supportDamp*p.vx;
+        p.fy-=g.supportK*(p.y-p.baseY)+g.supportDamp*p.vy;
+      }
+    }
+    // B에는 내부 감쇠를 적용한다. A에는 자유 비행 감쇠를 적용하지 않아
+    // 관통 후 잔여 속도가 시간 경과만으로 0이 되지 않게 한다.
+    for(const p of all){
+      const rate=p.kind==="B"?g.damping:0;
+      const damping=Math.exp(-rate*dt);
+      p.vx=(p.vx+p.fx/p.mass*dt)*damping;p.vy=(p.vy+p.fy/p.mass*dt)*damping;
+      const v=Math.hypot(p.vx,p.vy);
+      if(v>CFG.maxVelocity){p.vx*=CFG.maxVelocity/v;p.vy*=CFG.maxVelocity/v;}
+      p.stress=Math.max(0,p.stress-dt*.8);
+    }
+  }
+  function contactPass(dt){
+    const g=inputs(),all=getAll();
+    const maxR=Math.max(+ $("radiusA").value,+ $("radiusB").value);
+    const cell=Math.max(4,maxR*2.25),map=hashFor(all,cell);
+    for(const a of all){
+      const gx=Math.floor(a.x/cell),gy=Math.floor(a.y/cell);
+      for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+        const bucket=map.get(`${gx+ox},${gy+oy}`);if(!bucket)continue;
+        for(const b of bucket){
+          if(b.id<=a.id)continue;
+          const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||.0001,min=a.r+b.r;
+          if(dist>=min)continue;
+          const nx=dx/dist,ny=dy/dist,invA=1/a.mass,invB=1/b.mass,invSum=invA+invB;
+          const pen=min-dist;
+          a.x-=nx*pen*(invA/invSum)*.84;a.y-=ny*pen*(invA/invSum)*.84;
+          b.x+=nx*pen*(invB/invSum)*.84;b.y+=ny*pen*(invB/invSum)*.84;
+          const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+          if(rel<0){
+            const j=-(1+g.bounce)*rel/invSum;
+            a.vx-=j*invA*nx;a.vy-=j*invA*ny;b.vx+=j*invB*nx;b.vy+=j*invB*ny;
+            const tx=-ny,ty=nx,vt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;
+            const jt=clamp(-vt/invSum,-j*g.friction,j*g.friction);
+            a.vx-=jt*invA*tx;a.vy-=jt*invA*ty;b.vx+=jt*invB*tx;b.vy+=jt*invB*ty;
+            a.stress=Math.min(1,a.stress+Math.min(.4,Math.abs(j)*.004));
+            b.stress=Math.min(1,b.stress+Math.min(.4,Math.abs(j)*.004));
+            if(a.kind!==b.kind)recordImpact(a,b);
+          }
+        }
+      }
+    }
+  }
+  function recordImpact(a,b){
+    state.impactCount++;
+    if(!state.impact){
+      state.impact=true;state.impactClock=0;
+      const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+      const hitA=a.kind==="A"?a:b,hitB=a.kind==="B"?a:b;
+      seedImpactFracture(hitA,hitB,x,y);
+      state.waves.push({x,y,r:0,last:0,age:0,speed:1050,amp:8});
+      $("resultText").textContent="앞면 충돌 · 응력 전파 중";
+      $("resultBadge").className="badge warn";$("resultBadge").textContent="충돌 중";
+      $("status").textContent="충돌 중 · 입자 변형과 파단을 계산하고 있습니다";
+    }
+  }
+  function wavesPass(dt){
+    for(const w of state.waves){
+      w.last=w.r;w.r+=w.speed*dt;w.age+=dt;
+      const all=getAll();
+      for(const p of all){
+        const d=Math.hypot(p.x-w.x,p.y-w.y);
+        if(d>=w.last&&d<w.r){
+          const decay=Math.exp(-d/180),nx=(p.x-w.x)/(d||1),ny=(p.y-w.y)/(d||1);
+          p.vx+=nx*w.amp*decay;p.vy+=ny*w.amp*decay;p.stress=Math.min(1,p.stress+.22*decay);
+        }
+      }
+    }
+    state.waves=state.waves.filter(w=>w.age<.55);
+  }
+  function integrate(dt){
+    for(const p of getAll()){p.x+=p.vx*dt;p.y+=p.vy*dt;p.age+=dt;}
+    for(const d of state.debris){d.age+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=($("gravity").checked?340:0)*dt;}
+    state.debris=state.debris.filter(d=>d.age<d.life);
+    state.time+=dt;
+    if(state.impact){
+      state.impactClock+=dt;
+      if(state.time%0.022<dt){
+        const c=centroid(state.A);state.trail.push({x:c.x,y:c.y});
+        if(state.trail.length>500)state.trail.shift();
+      }
+      evaluateOutcome();
+    }
+  }
+  function centroid(list){
+    if(!list.length)return{x:0,y:0,vx:0,vy:0};
+    let x=0,y=0,vx=0,vy=0;for(const p of list){x+=p.x;y+=p.y;vx+=p.vx;vy+=p.vy;}
+    return{x:x/list.length,y:y/list.length,vx:vx/list.length,vy:vy/list.length};
+  }
+  function evaluateOutcome(){
+    if(state.outcome)return;
+    const c=centroid(state.A),right=state.targetMaxX+8,left=state.targetMinX-8;
+    const speed=Math.hypot(c.vx,c.vy);
+    if(state.impactClock>.12&&c.vx< -25&&c.x<left){markOutcome("반발","입자군이 되튕김 · 시뮬레이션은 계속됩니다","warn");}
+    else if(c.x>right&&c.vx>0&&state.impactClock>.05){markOutcome("통과","판을 통과함 · 후방 거동을 계속 관찰하세요","ok");}
+    else if(speed<10&&state.impactClock>.18){markOutcome("저지","발사체가 감속/분산 · 판의 후속 변형을 관찰하세요","bad");}
+  }
+  function markOutcome(label,detail,kind){
+    state.outcome=label;
+    $("resultText").textContent=detail;$("resultBadge").className=`badge ${kind}`;$("resultBadge").textContent=label;
+    $("status").textContent=`${label} · ${detail}`;
+  }
+  function physicsStep(dt){
+    springForces(dt);contactPass(dt);wavesPass(dt);integrate(dt);
+  }
+  function kineticEnergy(list){
+    let energy=0;
+    for(const p of list){
+      const v=Math.hypot(p.vx,p.vy)/CFG.pxPerMps;
+      energy+=.5*p.physicalMass*v*v;
+    }
+    return energy;
+  }
+  function energyState(){
+    const a=kineticEnergy(state.A),b=kineticEnergy(state.B);
+    return {a,b,absorbed:clamp(state.energyInitial-a-b,0,state.energyInitial)};
+  }
+  function rearwardDisplacement(){
+    if(!state.B.length)return 0;
+    let dx=0;for(const p of state.B)dx+=p.x-p.baseX;
+    return dx/state.B.length;
+  }
+  function updateStats(){
+    const c=centroid(state.A),speed=Math.hypot(c.vx,c.vy)/CFG.pxPerMps;
+    $("statSpeed").textContent=`${fmt(speed)} m/s`;
+    const e=energyState();
+    $("statEnergy").textContent=`${fmt(e.a/1000,2)} kJ`;
+    $("statDisplacement").textContent=`${fmt(rearwardDisplacement(),1)} px`;
+    $("statAbsorbed").textContent=`${state.energyInitial?fmt(e.absorbed/state.energyInitial*100,1):"0.0"}%`;
+    $("statTime").textContent=`${fmt(state.time,3)} s`;
+    $("breakA").textContent=fmt(state.brokeA);$("breakB").textContent=fmt(state.brokeB);
+    $("particleSummary").textContent=`A ${state.A.length.toLocaleString("ko-KR")} + B ${state.B.length.toLocaleString("ko-KR")} 입자`;
+    if(!state.energyHistory.length||state.time-state.energySampleAt>=.035){
+      state.energyHistory.push({t:state.time,...e});
+      if(state.energyHistory.length>360)state.energyHistory.shift();
+      state.energySampleAt=state.time;drawEnergyGraph();
+    }
+  }
+  function drawEnergyGraph(){
+    const c=$("energyGraph"),g=c.getContext("2d"),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+    if(!r.width||!r.height)return;
+    if(c.width!==Math.round(r.width*dpr)||c.height!==Math.round(r.height*dpr)){
+      c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
+    }
+    g.setTransform(dpr,0,0,dpr,0,0);const w=r.width,h=r.height;
+    g.clearRect(0,0,w,h);g.fillStyle="#0d141c";g.fillRect(0,0,w,h);
+    const pad={l:33,r:8,t:8,b:17},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b,max=Math.max(1,state.energyInitial/1000);
+    g.font="9px Segoe UI";g.fillStyle="#8e9bab";g.strokeStyle="#283644";g.lineWidth=1;
+    for(let i=0;i<=2;i++){
+      const y=pad.t+ph*i/2;g.beginPath();g.moveTo(pad.l,y);g.lineTo(w-pad.r,y);g.stroke();
+      g.fillText(`${fmt(max*(1-i/2),0)}`,2,y+3);
+    }
+    const hist=state.energyHistory;if(hist.length<2)return;
+    const series=[["a","#67baff"],["b","#58d6c2"],["absorbed","#ffad50"]];
+    for(const [key,color] of series){
+      g.beginPath();hist.forEach((v,i)=>{
+        const x=pad.l+pw*i/(hist.length-1),y=pad.t+ph*(1-clamp(v[key]/1000/max,0,1));
+        if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+      });g.strokeStyle=color;g.lineWidth=1.7;g.stroke();
+    }
+    g.fillStyle="#8e9bab";g.fillText(`${fmt(hist[0].t,2)}–${fmt(hist[hist.length-1].t,2)} s`,w-67,h-3);
+  }
+  function animation(now){
+    if(!state.last)state.last=now;
+    const frameDt=Math.min(.05,(now-state.last)/1000);state.last=now;
+    if(state.running){
+      state.acc+=frameDt*(+$("slow").value);
+      let n=0;while(state.acc>=CFG.dt&&n<CFG.maxSteps){
+        physicsStep(CFG.dt);state.acc-=CFG.dt;n++;
+      }
+      if(n===CFG.maxSteps)state.acc=0;
+      updateStats();
+    }
+    draw();requestAnimationFrame(animation);
+  }
+  // ---- 그리기 및 카메라 ------------------------------------------------------
+  function screenTransform(){
+    const z=state.camera.zoom;
+    ctx.translate(state.w/2+state.camera.x,state.h/2+state.camera.y);
+    ctx.scale(z,z);ctx.translate(-state.w/2,-state.h/2);
+  }
+  function worldPos(e){
+    const r=canvas.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,z=state.camera.zoom;
+    return{x:(sx-state.w/2-state.camera.x)/z+state.w/2,y:(sy-state.h/2-state.camera.y)/z+state.h/2};
+  }
+  function renderPos(p){
+    if(p.kind!=="B"||$("view").value!=="layers")return{x:p.x,y:p.y};
+    return{x:p.x+(p.layer-(state.actualLayers-1)/2)*5,y:p.y};
+  }
+  function drawBackground(){
+    ctx.fillStyle="#101720";ctx.fillRect(0,0,state.w,state.h);ctx.save();screenTransform();
+    const z=state.camera.zoom,step=25;
+    ctx.lineWidth=1/z;
+    for(let x=0;x<state.w;x+=step){ctx.strokeStyle=x%100===0?"#263340":"#19232d";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,state.h);ctx.stroke();}
+    for(let y=0;y<state.h;y+=step){ctx.strokeStyle=y%100===0?"#263340":"#19232d";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(state.w,y);ctx.stroke();}
+    ctx.restore();
+  }
+  function colorParticle(p){
+    const mode=$("colorMode").value;
+    if(mode==="material")return p.kind==="A"?"#65baff":"#58d6c2";
+    if(mode==="speed"){
+      const v=Math.hypot(p.vx,p.vy),t=clamp(v/750,0,1);
+      return t>.65?"#ff6577":t>.28?"#ffb04c":"#5ac9d9";
+    }
+    if(mode==="stress"){
+      const t=clamp(p.stress,0,1);return t>.72?"#ff5368":t>.35?"#ffa340":p.kind==="A"?"#559ee9":"#4cae9e";
+    }
+    if(mode==="fracture"){
+      if(p.fragment)return "#ff5368";
+      if(p.everBroken)return "#ffb04c";
+      return p.kind==="A"?"#559ee9":"#4cae9e";
+    }
+    const t=clamp(p.plastic,0,1);return t>.72?"#ff5368":t>.32?"#ff9d48":p.kind==="A"?"#559ee9":"#4cae9e";
+  }
+  function drawBonds(){
+    const z=state.camera.zoom;
+    for(const b of state.bonds){
+      if(b.broken)continue;
+      const a=renderPos(b.a),c=renderPos(b.b),s=clamp(b.strain/(+$("breakStrain").value),0,1);
+      ctx.strokeStyle=s>.72?`rgba(255,82,99,${.48+s*.5})`:s>.3?`rgba(255,164,67,${.34+s*.45})`:b.kind==="A"?"rgba(82,153,207,.48)":"rgba(70,166,153,.46)";
+      ctx.lineWidth=(s>.7?1.15:.67)/z;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+    }
+  }
+  function drawParticles(){
+    for(const p of state.all){
+      const pos=renderPos(p),z=state.camera.zoom,r=p.r;
+      ctx.beginPath();ctx.arc(pos.x,pos.y,r,0,Math.PI*2);ctx.fillStyle=colorParticle(p);ctx.globalAlpha=.76+.24*clamp(p.stress+p.plastic*.3,0,1);ctx.fill();
+      ctx.strokeStyle=p.damage>.25?"#ffe0a6":p.kind==="A"?"#b9e0ff":"#b9f5e9";
+      ctx.lineWidth=(p.damage>.3?.7:.45)/z;ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  function drawWaves(){
+    const z=state.camera.zoom;
+    for(const w of state.waves){
+      ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(255,177,82,${Math.max(.04,1-w.age/.58)*.68})`;ctx.lineWidth=1.5/z;ctx.stroke();
+    }
+  }
+  function drawDebris(){
+    for(const d of state.debris){
+      ctx.globalAlpha=clamp(1-d.age/d.life,0,1);ctx.fillStyle="#ff6572";ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();
+    }ctx.globalAlpha=1;
+  }
+  function drawTrail(){
+    if(state.trail.length<2)return;
+    ctx.beginPath();ctx.moveTo(state.trail[0].x,state.trail[0].y);
+    for(let i=1;i<state.trail.length;i++)ctx.lineTo(state.trail[i].x,state.trail[i].y);
+    ctx.strokeStyle="rgba(255,202,106,.58)";ctx.lineWidth=1.6/state.camera.zoom;ctx.stroke();
+  }
+  function drawLabels(){
+    ctx.fillStyle="#9cacbd";ctx.font=`${11/state.camera.zoom}px Segoe UI`;
+    ctx.fillText("발사체 A",state.A.length?state.A[0].x-25:30,30);
+    ctx.fillText(`강철 B · ${state.actualLayers}층 · ${state.plateAngle}°`,state.targetX-44,30);
+  }
+  function drawSketch(){
+    if(!state.drawStroke.length)return;
+    ctx.beginPath();ctx.moveTo(state.drawStroke[0].x,state.drawStroke[0].y);
+    for(let i=1;i<state.drawStroke.length;i++)ctx.lineTo(state.drawStroke[i].x,state.drawStroke[i].y);
+    ctx.strokeStyle="#ffd27c";ctx.lineWidth=2/state.camera.zoom;
+    ctx.setLineDash([5/state.camera.zoom,3/state.camera.zoom]);ctx.stroke();ctx.setLineDash([]);
+  }
+  function draw(){
+    if(!state.w)return;drawBackground();ctx.save();screenTransform();
+    // 층 수/두께 방향을 보여주는 간단한 치수선
+    const plateWidth=state.actualLayers*state.plateSpacing;
+    ctx.strokeStyle="rgba(210,224,238,.22)";ctx.lineWidth=.8/state.camera.zoom;
+    ctx.beginPath();ctx.moveTo(state.targetX-plateWidth/2,state.h*.52-state.h*.32);
+    ctx.lineTo(state.targetX+plateWidth/2,state.h*.52-state.h*.32);ctx.stroke();
+    drawTrail();drawBonds();drawWaves();drawParticles();drawDebris();drawLabels();drawSketch();
+    ctx.restore();
+  }
+  function updateZoom(){
+    state.camera.zoom=+$("zoom").value;labels();draw();
+  }
+  canvas.addEventListener("pointerdown",e=>{
+    if(state.drawingA){
+      canvas.setPointerCapture(e.pointerId);state.drawStroke=[worldPos(e)];draw();return;
+    }
+    if(!state.panning)return;
+    canvas.setPointerCapture(e.pointerId);state.drag={x:e.clientX,y:e.clientY,cx:state.camera.x,cy:state.camera.y};
+    canvas.style.cursor="grabbing";
+  });
+  canvas.addEventListener("pointermove",e=>{
+    if(state.drawingA&&state.drawStroke.length){
+      const p=worldPos(e),last=state.drawStroke[state.drawStroke.length-1];
+      if(Math.hypot(p.x-last.x,p.y-last.y)>1.5/state.camera.zoom)state.drawStroke.push(p);
+      draw();return;
+    }
+    if(!state.drag)return;
+    state.camera.x=state.drag.cx+(e.clientX-state.drag.x);state.camera.y=state.drag.cy+(e.clientY-state.drag.y);draw();
+  });
+  canvas.addEventListener("pointerup",()=>{
+    if(state.drawingA&&state.drawStroke.length){
+      const pts=state.drawStroke;state.drawStroke=[];
+      if(pts.length>=8){
+        const minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x));
+        const minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));
+        const cx=(minX+maxX)/2,cy=(minY+maxY)/2,scale=Math.max((maxX-minX)/2,(maxY-minY)/2)||1;
+        const stride=Math.max(1,Math.ceil(pts.length/140));
+        state.customShape=pts.filter((_,i)=>i%stride===0).map(p=>[(p.x-cx)/scale,(p.y-cy)/scale]);
+        if(state.customShape.length<3)state.customShape=null;
+        if(state.customShape){
+          $("shapeA").value="custom";state.drawingA=false;state.panning=true;
+          $("drawA").classList.remove("active");$("pan").classList.add("active");
+          $("canvasHint").textContent="사용자 형상 적용됨 · 재생으로 입자화된 형상을 발사하세요.";
+          resetSimulation();
+        }
+      }
+      draw();
+    }
+    state.drag=null;canvas.style.cursor=state.drawingA?"crosshair":state.panning?"grab":"default";
+  });
+  canvas.addEventListener("wheel",e=>{
+    e.preventDefault();const z=clamp(state.camera.zoom*(e.deltaY<0?1.08:.92),.55,2.8);
+    $("zoom").value=z;state.camera.zoom=z;labels();draw();
+  },{passive:false});
+  // ---- UI handlers -----------------------------------------------------------
+  $("play").addEventListener("click",()=>{
+    if(state.finished)resetSimulation();
+    state.running=true;state.paused=false;state.last=performance.now();
+    $("status").textContent="실행 중 · 입자 간 결합과 충돌을 계산합니다";
+  });
+  $("pause").addEventListener("click",()=>{state.running=false;state.paused=true;$("status").textContent="일시정지";});
+  $("step").addEventListener("click",()=>{
+    state.running=false;
+    for(let i=0;i<4;i++)physicsStep(CFG.dt);
+    updateStats();draw();$("status").textContent="한 프레임 전진 (4 물리 스텝)";
+  });
+  $("reset").addEventListener("click",resetSimulation);
+  $("pan").addEventListener("click",()=>{
+    state.panning=!state.panning;state.drawingA=false;state.drawStroke=[];
+    $("drawA").classList.remove("active");$("pan").classList.toggle("active",state.panning);
+    canvas.style.cursor=state.panning?"grab":"default";
+  });
+  $("drawA").addEventListener("click",()=>{
+    state.drawingA=!state.drawingA;state.panning=false;state.drawStroke=[];
+    $("drawA").classList.toggle("active",state.drawingA);$("pan").classList.remove("active");
+    $("canvasHint").textContent=state.drawingA?"캔버스에서 A 윤곽을 한 바퀴 드래그해 그리세요. 완료하면 자동으로 입자화됩니다.":"그리기 모드 종료";
+    canvas.style.cursor=state.drawingA?"crosshair":"default";draw();
+  });
+  $("zoom").addEventListener("input",updateZoom);
+  $("view").addEventListener("change",draw);$("colorMode").addEventListener("change",draw);
+  const rebuildIds=["speed","massA","diam","countA","radiusA","densityA","shapeA","layers","angleB","rowsB","radiusB","densityB"];
+  for(const id of rebuildIds){
+    const ev=id==="shapeA"?"change":"input";
+    $(id).addEventListener(ev,()=>{
+      if(id==="shapeA"&&$("shapeA").value!=="custom")state.customShape=null;
+      labels();resetSimulation();
+    });
+  }
+  const liveIds=["yieldA","yieldB","stiffA","stiffB","breakStrain","friction","damping","bounce","supportK","supportDamp"];
+  for(const id of liveIds)$(id).addEventListener("input",labels);
+  $("gravity").addEventListener("change",labels);
+  $("helpOpen").addEventListener("click",()=>$("helpDialog").showModal());
+  $("helpClose").addEventListener("click",()=>$("helpDialog").close());
+  $("helpDialog").addEventListener("click",e=>{if(e.target===$("helpDialog"))$("helpDialog").close();});
+  window.addEventListener("resize",resize);
+  labels();resize();requestAnimationFrame(animation);
+})();
+</script>
+</body>
+</html>
