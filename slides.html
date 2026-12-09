@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1119">
+<meta name="description" content="미세 입자 충돌 실험실 프로젝트 소개 — What, Why, When">
+<title>미세 입자 충돌 실험실 | 프로젝트 소개</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1017;--panel:#121c27;--line:#263748;--ink:#eaf1f7;--muted:#a0b0bf;--cyan:#59d6df;--gold:#f5b34f;--orange:#ff805f;--green:#6ce0a2;--blue:#78b8ff}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI","Malgun Gothic",sans-serif}
+body{overflow:hidden;background-image:radial-gradient(ellipse at 72% 18%,#173143 0,transparent 36%),radial-gradient(ellipse at 10% 90%,#1b251d 0,transparent 34%)}
+.topbar{position:fixed;z-index:20;top:0;left:0;right:0;height:58px;padding:0 clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;background:#0a1017d9;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.08em}.brandmark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#362a18;color:var(--gold);border:1px solid #81602e;font-weight:900}
+.top-right{display:flex;gap:14px;align-items:center;color:var(--muted);font-size:11px}.counter{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+.progress{position:fixed;z-index:22;top:57px;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold));width:12.5%;transition:width .45s ease}
+#deck{height:100%;position:relative;padding:74px clamp(16px,5vw,74px) 66px}
+.slide{position:absolute;inset:74px clamp(16px,5vw,74px) 66px;display:grid;align-content:center;opacity:0;visibility:hidden;transform:translateX(36px) scale(.99);transition:opacity .48s ease,transform .58s cubic-bezier(.2,.75,.2,1),visibility .48s}
+.slide.active{opacity:1;visibility:visible;transform:translateX(0) scale(1)}
+.slide-inner{width:min(1240px,100%);margin:auto;max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#34485a transparent}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(40px,7vw,88px);letter-spacing:-.055em;line-height:.98;margin-bottom:20px}
+h2{font-size:clamp(32px,4.4vw,60px);letter-spacing:-.045em;line-height:1.04;margin-bottom:15px}
+h3{font-size:17px;margin-bottom:8px}.lead{font-size:clamp(16px,1.8vw,22px);line-height:1.55;color:#bac8d4;max-width:720px}
+.accent{color:var(--gold)}.cyan{color:var(--cyan)}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.65}
+.hero{display:grid;grid-template-columns:minmax(330px,.9fr) minmax(360px,1.1fr);gap:28px;align-items:center}
+.hero-copy{position:relative;z-index:1}.hero-art{height:min(60vh,510px);min-height:300px;border:1px solid #31495c;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#101b26,#0c141d);box-shadow:0 22px 80px #0006;position:relative}
+#impactCanvas{width:100%;height:100%;display:block}.art-caption{position:absolute;left:18px;bottom:14px;color:#bdccd8;font-size:10px;letter-spacing:.04em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.chip{border:1px solid #405466;background:#12202b;border-radius:999px;padding:7px 11px;color:#d4e1ea;font-size:11px}
+.two-col{display:grid;grid-template-columns:1.12fr .88fr;gap:28px;align-items:center}
+.shot-frame{border:1px solid #354a5b;border-radius:16px;padding:8px;background:#111b25;overflow:hidden;box-shadow:0 20px 60px #0006}
+.shot-frame img{display:block;width:100%;height:min(55vh,490px);object-fit:cover;object-position:top;border-radius:10px}
+.shot-label{display:flex;justify-content:space-between;gap:10px;padding:9px 4px 1px;color:var(--muted);font-size:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}
+.card{border:1px solid var(--line);background:linear-gradient(145deg,#15222d,#111922);border-radius:15px;padding:17px;min-height:138px}
+.card .num{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.12em;margin-bottom:12px}.card p{font-size:12px;line-height:1.55;color:#aebdca;margin:0}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.why-card{min-height:225px;border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b25;position:relative;overflow:hidden}
+.why-icon{height:70px;font-size:42px;display:flex;align-items:center;color:var(--gold);margin-bottom:8px}
+.why-card:after{content:"";position:absolute;width:120px;height:120px;right:-55px;bottom:-65px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 18px #ffffff06,0 0 0 38px #ffffff04}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:28px 0}
+.flow-step{border-top:2px solid var(--cyan);padding:15px 13px;background:#101a23;border-radius:0 0 12px 12px;min-height:135px}
+.flow-step b{display:block;font-size:11px;color:var(--cyan);margin-bottom:12px;letter-spacing:.08em}.flow-step span{font-size:14px;font-weight:750}.flow-step p{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 0}
+.mechanism{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.bond-demo{height:320px;border:1px solid #34495a;border-radius:18px;background:radial-gradient(ellipse,#172a37,#0e161e);position:relative;overflow:hidden;padding:24px}
+.bond-label{position:absolute;left:18px;top:14px;color:#94a8b8;font-size:10px;letter-spacing:.1em}
+.chain{position:absolute;left:10%;right:10%;top:45%;height:30px;display:flex;align-items:center;justify-content:space-between}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--cyan);box-shadow:0 0 18px #59d6df55;z-index:2;animation:pulse 2s infinite}
+.link{height:3px;flex:1;background:#5598a0;transform-origin:left center;transition:all 1s ease}
+.chain:nth-of-type(3){top:61%;transform:translateX(10px)}.chain:nth-of-type(3) .dot{background:var(--gold)}.chain:nth-of-type(3) .link{background:linear-gradient(90deg,#dca64c,#ff805f)}
+.chain:nth-of-type(4){top:77%;left:10%;right:10%}
+.chain:nth-of-type(4) .dot{background:var(--orange)}
+.active .chain:nth-of-type(3) .link:nth-of-type(2){transform:scaleX(.3);opacity:.45}
+.active .chain:nth-of-type(4) .link:nth-of-type(2){opacity:0;transform:scaleX(.05)}
+.active .chain:nth-of-type(4) .dot:nth-of-type(2){transform:translateX(25px);background:#ff6878}
+.legend-steps{display:grid;gap:10px}.legend-row{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:11px;background:#111b25;border:1px solid var(--line)}
+.legend-row strong{color:var(--gold);font-size:11px}.legend-row span{font-size:12px;color:#b8c6d2;line-height:1.45}
+.energy-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;align-items:center}
+.chart{height:270px;background:#101820;border:1px solid #304454;border-radius:16px;padding:18px}
+.chart svg{width:100%;height:100%;overflow:visible}.chart-grid{stroke:#2c3d4b;stroke-width:1}.line-a{stroke:var(--blue)}.line-b{stroke:var(--cyan)}.line-loss{stroke:var(--gold)}
+.chart-line{fill:none;stroke-width:3;stroke-dasharray:800;stroke-dashoffset:800}
+.active .chart-line{animation:drawline 2s .25s ease forwards}
+.chart-label{fill:#94a6b5;font-size:11px}.caveat{font-size:10px;color:#8193a2;margin-top:9px}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.limit{padding:14px;border-radius:12px;background:#121c26;border:1px solid var(--line);font-size:12px;line-height:1.5;color:#afbdca}
+.limit strong{display:block;color:var(--gold);margin-bottom:5px}
+.cta{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:clamp(22px,5vw,54px);border:1px solid #395367;border-radius:24px;background:linear-gradient(120deg,#14232d,#131e27 58%,#30271b);position:relative;overflow:hidden}
+.cta:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff12;border-radius:50%;right:-120px;top:-160px;box-shadow:0 0 0 32px #ffffff05,0 0 0 70px #ffffff04}
+.links{display:flex;gap:9px;flex-wrap:wrap;position:relative;z-index:1}.link-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #465a6b;border-radius:9px;padding:11px 15px;color:var(--ink);text-decoration:none;background:#101923;font-size:12px;font-weight:700;transition:transform .2s,border-color .2s}
+.link-btn:hover{transform:translateY(-2px);border-color:var(--gold)}.link-btn.primary{background:var(--gold);color:#20170d;border-color:var(--gold)}
+.foot{position:fixed;z-index:20;bottom:0;left:0;right:0;height:52px;padding:0 clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff12;background:#0a1017df;backdrop-filter:blur(14px)}
+.dots{display:flex;align-items:center;gap:7px}.dotnav{width:7px;height:7px;padding:0;border:0;border-radius:9px;background:#4a5a67;transition:all .25s}.dotnav.active{width:24px;background:var(--gold)}
+.foot-hint{font-size:10px;color:#8495a3}.arrow{border:1px solid #3b4e5e;background:#111b24;color:#e6eef4;border-radius:8px;width:34px;height:30px;margin-left:6px;cursor:pointer}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.75,.2,1)}
+.active .reveal{opacity:1;transform:translateY(0)}.active .delay1{transition-delay:.12s}.active .delay2{transition-delay:.24s}.active .delay3{transition-delay:.36s}
+.pop{animation:pulse 2.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:brightness(.85);transform:scale(.94)}50%{filter:brightness(1.35);transform:scale(1.08)}}
+@keyframes drawline{to{stroke-dashoffset:0}}
+@media(max-width:850px){.hero,.two-col,.mechanism,.energy-layout{grid-template-columns:1fr}.hero-art{height:32vh;min-height:220px}.shot-frame img{height:32vh}.cards,.why-grid{grid-template-columns:1fr}.card,.why-card{min-height:0}.flow{grid-template-columns:repeat(2,1fr)}.slide{overflow:auto}.slide-inner{max-height:none}.bond-demo{height:250px}.chart{height:210px}.cta{grid-template-columns:1fr}.slide{inset:68px 16px 62px}}
+@media(max-width:520px){.top-right .repo-short{display:none}h1{font-size:43px}.flow-step{min-height:120px}.foot-hint{max-width:130px}.limits{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brandmark">μ</span><span>MICRO PARTICLE IMPACT LAB</span></div>
+  <div class="top-right"><span class="repo-short">프로젝트 소개 · WHAT / WHY / WHEN</span><span id="counter" class="counter">01 / 08</span></div>
+</header>
+<div id="progress" class="progress"></div>
+<main id="deck">
+  <section class="slide active" data-title="시작">
+    <div class="slide-inner hero">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">WHAT · 미세 입자 충돌 실험실</p>
+        <h1 class="reveal delay1">충돌 뒤,<br><span class="accent">무엇이 남는가?</span></h1>
+        <p class="lead reveal delay2">강철 발사체와 얇은 강철판을 입자 단위로 보여주는 브라우저 시뮬레이터.</p>
+        <div class="chips reveal delay3"><span class="chip">영구 변형</span><span class="chip">결합 파단</span><span class="chip">후방 이동</span><span class="chip">관통 뒤에도 재생</span></div>
+      </div>
+      <div class="hero-art reveal delay2"><canvas id="impactCanvas"></canvas><div class="art-caption">개념 애니메이션 · 실제 시뮬레이터 화면은 다음 슬라이드</div></div>
+    </div>
+  </section>
+  <section class="slide" data-title="WHAT">
+    <div class="slide-inner two-col">
+      <div class="reveal">
+        <p class="eyebrow">01 · WHAT — 무엇인가</p>
+        <h2>양쪽 모두<br><span class="cyan">입자 덩어리</span>로</h2>
+        <p class="lead">A와 B를 작은 요소와 이웃 간 결합으로 구성합니다. 한 번의 충돌에서 변형·파단·파편 이동을 직접 관찰합니다.</p>
+        <div class="cards">
+          <article class="card"><div class="num">A / PROJECTILE</div><h3>그리거나 조절</h3><p>형상, 크기, 입자 수, 질량과 속도를 지정합니다.</p></article>
+          <article class="card"><div class="num">B / THIN PLATE</div><h3>얇게 쌓기</h3><p>강철판을 2~6층으로 구성하고 각도를 바꿉니다.</p></article>
+        </div>
+      </div>
+      <figure class="shot-frame reveal delay2">
+        <img src="assets/simulator-overview.jpeg" alt="미세 입자 충돌 실험실의 실제 화면: 입자 발사체, 얇은 판, 조정 패널">
+        <figcaption class="shot-label"><span>실제 앱 화면 · 기본 입자 구성</span><span>A 799 + B 228</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="slide" data-title="WHY">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">02 · WHY — 왜 만들었나</p>
+      <h2 class="reveal delay1">결과 숫자만으로는<br><span class="accent">충돌을 이해하기 어렵습니다.</span></h2>
+      <p class="lead reveal delay2">관통 여부뿐 아니라 에너지가 어디로 가고, 어떤 형태가 남는지 눈으로 따라가도록 만들었습니다.</p>
+      <div class="why-grid">
+        <article class="why-card reveal delay1"><div class="why-icon">⌁</div><h3>보이지 않던 과정</h3><p class="small">충격파가 결합을 타고 퍼지고, 국부적으로 눌리고, 균열이 번지는 흐름을 입자 움직임으로 드러냅니다.</p></article>
+        <article class="why-card reveal delay2"><div class="why-icon" style="color:var(--orange)">✳</div><h3>원상 복구가 아닌 파손</h3><p class="small">항복은 기준 길이를 바꾸고, 파단된 결합은 돌아오지 않습니다. 분리된 파편은 원래 격자로 당겨지지 않습니다.</p></article>
+        <article class="why-card reveal delay3"><div class="why-icon" style="color:var(--green)">↗</div><h3>에너지의 이동</h3><p class="small">A의 잔여 속도, B의 후방 이동량과 운동에너지 추정 그래프로 충격 흡수 흐름을 비교합니다.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="slide" data-title="WHEN">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">03 · WHEN — 언제 쓰나</p>
+      <h2 class="reveal delay1">가르칠 때, 비교할 때,<br><span class="cyan">가설을 확인할 때.</span></h2>
+      <p class="lead reveal delay2">재료의 미세 변형을 소개하는 수업이나 시연에서 파라미터를 바꿔가며 개념을 탐색할 때 유용합니다.</p>
+      <div class="flow">
+        <div class="flow-step reveal delay1"><b>01 · SET</b><span>입자와 판 설정</span><p>A 형상을 그리고 B의 층수·각도를 정합니다.</p></div>
+        <div class="flow-step reveal delay2"><b>02 · TUNE</b><span>재료 응답 조절</span><p>강성, 항복, 파괴 임계값과 후방 감쇠를 바꿉니다.</p></div>
+        <div class="flow-step reveal delay3"><b>03 · OBSERVE</b><span>충돌 관찰</span><p>슬로모션·일시정지·프레임 전진으로 파손을 봅니다.</p></div>
+        <div class="flow-step reveal delay3"><b>04 · COMPARE</b><span>결과 비교</span><p>잔여 속도, 후방 이동, 결합 파단과 에너지 추정을 비교합니다.</p></div>
+      </div>
+      <p class="small reveal delay3">사용 시나리오: “판을 3층에서 5층으로 바꾸면 파편화와 잔여 속도가 어떻게 달라질까?”처럼 한 번에 한 조건을 바꿔 비교합니다.</p>
+    </div>
+  </section>
+  <section class="slide" data-title="작동 원리">
+    <div class="slide-inner mechanism">
+      <div>
+        <p class="eyebrow reveal">HOW · 영구 변형과 파단</p>
+        <h2 class="reveal delay1">결합은 늘어나고,<br><span class="accent">항복하고, 끊어집니다.</span></h2>
+        <p class="lead reveal delay2">충돌이 끝난 뒤에도 변형된 모양과 파편 자리가 남도록 각 입자와 연결을 독립적으로 계산합니다.</p>
+        <div class="legend-steps reveal delay3">
+          <div class="legend-row"><strong>탄성</strong><span>항복 전: 결합이 변형을 버티며 힘을 이웃에 전달.</span></div>
+          <div class="legend-row"><strong>소성</strong><span>항복 초과: 결합의 기준 길이가 이동해 찌그러짐이 남음.</span></div>
+          <div class="legend-row"><strong>파단</strong><span>한계 초과: 연결을 영구 제거. 다시 붙이거나 격자로 복원하지 않음.</span></div>
+        </div>
+      </div>
+      <div class="bond-demo reveal delay2" aria-label="결합의 탄성, 소성, 파단 애니메이션">
+        <span class="bond-label">이웃 입자 결합 · 개념 애니메이션</span>
+        <div class="chain"><i class="dot"></i><i class="link"></i><i class="dot"></i><i class="link"></i><i class="dot"></i><i class="link"></i><i class="dot"></i></div>
+        <div class="chain"><i class="dot"></i><i class="link"></i><i class="dot"></i><i class="link"></i><i class="dot"></i><i class="link"></i><i class="dot"></i></div>
+        <div class="chain"><i class="dot"></i><i class="link"></i><i class="dot"></i><i class="link"></i><i class="dot"></i><i class="link"></i><i class="dot"></i></div>
+        <div style="position:absolute;bottom:13px;left:18px;right:18px;display:flex;justify-content:space-between;color:#8193a2;font-size:10px"><span>탄성</span><span>영구 변형</span><span>연결 끊김</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="slide" data-title="에너지 관찰">
+    <div class="slide-inner energy-layout">
+      <div>
+        <p class="eyebrow reveal">OBSERVE · 충돌 후에도 계속</p>
+        <h2 class="reveal delay1">멈춘 장면이 아니라<br><span class="cyan">남은 에너지</span>를 봅니다.</h2>
+        <p class="lead reveal delay2">관통·반발·저지 판정은 표시만 합니다. 재생은 계속되어 B의 후방 거동과 A의 잔여 움직임을 이어서 확인할 수 있습니다.</p>
+        <div class="chips reveal delay3"><span class="chip">A 잔여 속도</span><span class="chip">B 후방 이동량</span><span class="chip">파단 수</span><span class="chip">슬로모션</span></div>
+        <p class="caveat reveal delay3">오른쪽 곡선은 설명용 개념도입니다. 앱의 에너지 흡수량은 A/B 운동에너지 차이 기반 추정값입니다.</p>
+      </div>
+      <div class="reveal delay2">
+        <div class="chart">
+          <svg viewBox="0 0 600 250" role="img" aria-label="A 에너지 감소와 B 운동 및 전달 에너지의 개념 그래프">
+            <path class="chart-grid" d="M55 20V210H580M55 65H580M55 110H580M55 155H580"/>
+            <text class="chart-label" x="10" y="28">에너지</text><text class="chart-label" x="510" y="235">충돌 진행 →</text>
+            <path class="chart-line line-a" d="M60 38 C160 42 190 55 250 95 S390 170 570 190"/>
+            <path class="chart-line line-b" d="M60 205 C140 196 160 110 240 130 S390 186 570 200"/>
+            <path class="chart-line line-loss" d="M60 208 C140 204 180 165 255 120 S410 65 570 55"/>
+            <text class="chart-label" x="445" y="184">A 잔여</text><text class="chart-label" x="440" y="216">B 운동</text><text class="chart-label" x="446" y="52">전달·흡수</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="slide" data-title="언제 쓰고, 어디까지인가">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">WHEN · 활용 범위</p>
+      <h2 class="reveal delay1">탐색과 설명에 쓰고,<br><span class="accent">설계 판정에는 쓰지 않습니다.</span></h2>
+      <div class="limits">
+        <div class="limit reveal delay1"><strong>적합한 활용</strong>수업·시연에서 충격, 소성 변형, 파단, 파편 이동 개념을 설명할 때.</div>
+        <div class="limit reveal delay2"><strong>적합한 활용</strong>항복·강성·감쇠·층수 변경의 영향을 직관적으로 비교할 때.</div>
+        <div class="limit reveal delay2"><strong>모델의 범위</strong>2D 단면 근사이며 실제 3D 균열·열·재료 시험 데이터를 계산하지 않습니다.</div>
+        <div class="limit reveal delay3"><strong>주의</strong>에너지 차이는 정밀한 열역학 해석이 아닙니다. 안전성·실물 성능 판단에 사용하지 마세요.</div>
+      </div>
+    </div>
+  </section>
+  <section class="slide" data-title="직접 실행">
+    <div class="slide-inner">
+      <div class="cta">
+        <div>
+          <p class="eyebrow reveal">TRY IT · 직접 확인해 보세요</p>
+          <h2 class="reveal delay1">조건을 바꾸고,<br>충돌 뒤를 관찰하세요.</h2>
+          <p class="lead reveal delay2">브라우저에서 바로 실행됩니다. A를 그려보고, B의 층수와 지지 감쇠를 바꾼 뒤 결과를 비교해 보세요.</p>
+          <div class="links reveal delay3">
+            <a class="link-btn primary" href="index.html">▶ 시뮬레이터 실행</a>
+            <a class="link-btn" href="README.md">README 보기</a>
+            <a class="link-btn" href="https://github.com/strong-yummi/micro-particle-impact-simulator" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
+          </div>
+        </div>
+        <div class="reveal delay2" style="font-size:clamp(72px,14vw,160px);color:var(--gold);font-weight:900;line-height:1">μ</div>
+      </div>
+      <p class="small" style="margin:18px 4px 0">미세 입자 충돌 실험실 · 단일 HTML · 교육/시각화용 2D 근사 모델</p>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="dots" id="dots" aria-label="슬라이드 탐색"></div>
+  <div class="foot-hint">← → 키 또는 버튼으로 이동 · F 전체 화면</div>
+  <div><button class="arrow" id="prev" aria-label="이전 슬라이드">←</button><button class="arrow" id="next" aria-label="다음 슬라이드">→</button></div>
+</footer>
+<script>
+(() => {
+  const slides=[...document.querySelectorAll(".slide")],dotsBox=document.getElementById("dots");
+  const progress=document.getElementById("progress"),counter=document.getElementById("counter");
+  let index=0,touchX=null;
+  slides.forEach((s,i)=>{
+    const b=document.createElement("button");b.className="dotnav"+(i===0?" active":"");
+    b.setAttribute("aria-label",`${i+1}번 슬라이드: ${s.dataset.title}`);b.onclick=()=>go(i);dotsBox.appendChild(b);
+  });
+  const dots=[...dotsBox.children];
+  function go(n){
+    index=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,i)=>s.classList.toggle("active",i===index));
+    dots.forEach((d,i)=>d.classList.toggle("active",i===index));
+    counter.textContent=`${String(index+1).padStart(2,"0")} / ${String(slides.length).padStart(2,"0")}`;
+    progress.style.width=`${(index+1)/slides.length*100}%`;
+    document.title=`${slides[index].dataset.title} · 미세 입자 충돌 실험실`;
+  }
+  document.getElementById("prev").onclick=()=>go(index-1);
+  document.getElementById("next").onclick=()=>go(index+1);
+  document.addEventListener("keydown",e=>{
+    if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();go(index+1);}
+    else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(index-1);}
+    else if(e.key==="Home")go(0);else if(e.key==="End")go(slides.length-1);
+    else if(e.key.toLowerCase()==="f"){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+  });
+  document.addEventListener("touchstart",e=>touchX=e.changedTouches[0].clientX,{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;
+    if(Math.abs(dx)>60)go(index+(dx<0?1:-1));touchX=null;
+  },{passive:true});
+  const canvas=document.getElementById("impactCanvas"),ctx=canvas.getContext("2d");
+  let w=0,h=0,last=0,clock=0,impactAt=0;
+  function sizeCanvas(){
+    const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+    w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+    ctx.setTransform(d,0,0,d,0,0);
+  }
+  window.addEventListener("resize",sizeCanvas);sizeCanvas();
+  function draw(now){
+    if(!last)last=now;const dt=Math.min(.04,(now-last)/1000);last=now;clock+=dt;
+    if(!w||!h){requestAnimationFrame(draw);return;}
+    ctx.clearRect(0,0,w,h);
+    const cy=h*.52,plateX=w*.72,period=7.6,t=(clock%period)/period;
+    const phase=t<.42?0:t<.53?1:t<.78?2:3;
+    const approach=Math.min(1,t/.42),recede=phase>=2?Math.min(1,(t-.53)/.45):0;
+    const ax=w*.13+approach*(plateX-w*.13)*.69;
+    const shift=phase>=1?Math.sin(Math.min(1,(t-.42)/.12)*Math.PI*.5)*w*.025*(1-recede*.6):0;
+    const rows=37,layers=3,spacing=5;
+    // Subtle technical grid
+    ctx.strokeStyle="#ffffff08";ctx.lineWidth=1;
+    for(let x=0;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    for(let y=0;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    // The thin target is a stack of three particle rows, not a solid wall.
+    for(let l=0;l<layers;l++){
+      const lx=plateX+shift+(l-1)*spacing;
+      for(let i=0;i<rows;i++){
+        const y=h*.19+i*(h*.62/(rows-1));
+        const localCrack=phase>=2&&i>rows*.42&&i<rows*.58&&Math.abs(l-1)<1;
+        if(localCrack&&Math.abs(i-rows*.5)<1)continue;
+        const bend=phase>=1?Math.exp(-Math.abs(i-rows/2)/5)*Math.sin(Math.min(1,(t-.42)/.12)*Math.PI)*9:0;
+        ctx.beginPath();ctx.arc(lx+bend,y,2.25,0,Math.PI*2);
+        ctx.fillStyle=localCrack?"#ff806f":"#59d6c2";ctx.fill();
+      }
+    }
+    // Thin bonds between plate particles
+    ctx.strokeStyle="#59d6c244";ctx.lineWidth=1;
+    for(let i=0;i<rows-1;i++){
+      const y=h*.19+i*(h*.62/(rows-1)),yn=h*.19+(i+1)*(h*.62/(rows-1));
+      if(phase>=2&&i>rows*.42&&i<rows*.58)continue;
+      ctx.beginPath();ctx.moveTo(plateX+shift,y);ctx.lineTo(plateX+shift,yn);ctx.stroke();
+    }
+    // Projectile particle cloud: triangle-like steel nose.
+    const cloud=[];
+    for(let yy=-4;yy<=4;yy++)for(let xx=-8;xx<=5;xx++){
+      const taper=xx>0?Math.abs(yy)<(5-xx)*.75:Math.abs(yy)<4;
+      if(taper)cloud.push([xx,yy]);
+    }
+    for(const [dx,dy] of cloud){
+      const px=ax+dx*4,py=cy+dy*4;
+      if(phase>=2&&dx>1&&t>.53){
+        const k=dx+dy*1.7,scatter=Math.min(1,(t-.53)/.22);
+        ctx.beginPath();ctx.arc(px+scatter*(dx*2+12),py+scatter*(dy*4),1.5,0,Math.PI*2);
+        ctx.fillStyle="#ff9c59";ctx.fill();
+      }else{
+        ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);
+        ctx.fillStyle=phase>=1&&dx>0?"#ffb45f":"#78b8ff";ctx.fill();
+      }
+    }
+    // Animated stress wave ring
+    if(phase===1||phase===2){
+      const ring=Math.max(10,(t-.42)*h*3.3);
+      ctx.beginPath();ctx.arc(plateX+shift,cy,ring,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(245,179,79,${Math.max(.05,.46-ring/(h*.6))})`;ctx.lineWidth=1.5;ctx.stroke();
+    }
+    // Direction and callouts
+    ctx.fillStyle="#a7bac9";ctx.font="11px Segoe UI";ctx.fillText("A  →",w*.12,cy-h*.16);
+    ctx.fillStyle="#7de0d0";ctx.fillText("B · 얇은 다층 판",plateX-38,h*.14);
+    if(phase>=2){
+      ctx.fillStyle="#ffb76a";ctx.fillText("파단 · 잔류 변형",plateX+20,cy+h*.2);
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
